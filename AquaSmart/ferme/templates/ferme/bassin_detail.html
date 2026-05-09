@@ -1,0 +1,150 @@
+{% extends "ferme/base.html" %}
+{% block titre %}Détail Bassin – {{ bassin.nom }}{% endblock %}
+
+{% block content %}
+<div class="mb-4 d-flex justify-content-between align-items-end">
+  <div>
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb mb-2">
+        <li class="breadcrumb-item"><a href="{% url 'bassin_list' %}">Bassins</a></li>
+        <li class="breadcrumb-item active">{{ bassin.nom }}</li>
+      </ol>
+    </nav>
+    <h2 class="page-title m-0">{{ bassin.nom }}</h2>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'bassin_update' bassin.pk %}" class="btn btn-premium btn-light border">
+      <i class="bi bi-pencil me-2"></i> Modifier
+    </a>
+    <a href="{% url 'releve_create' %}?bassin={{ bassin.pk }}" class="btn btn-premium btn-primary-custom">
+      <i class="bi bi-plus-lg me-2"></i> Nouveau Relevé
+    </a>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Info Column -->
+  <div class="col-lg-4">
+    <div class="glass-card p-4 mb-4">
+      <h5 class="fw-bold mb-4">Fiche Technique</h5>
+      <div class="d-flex justify-content-between mb-3 border-bottom pb-2">
+        <span class="text-muted">Espèce</span>
+        <span class="fw-bold">{{ bassin.get_espece_poisson_display }}</span>
+      </div>
+      <div class="d-flex justify-content-between mb-3 border-bottom pb-2">
+        <span class="text-muted">Nombre de poissons</span>
+        <span class="fw-bold">{{ bassin.nombre }}</span>
+      </div>
+      <div class="d-flex justify-content-between mb-3 border-bottom pb-2">
+        <span class="text-muted">Poids moyen</span>
+        <span class="fw-bold">{{ bassin.poids_moyen }} kg</span>
+      </div>
+      <div class="d-flex justify-content-between mb-3 border-bottom pb-2">
+        <span class="text-muted">Biomasse totale</span>
+        <span class="fw-bold text-primary">~ {{ bassin.biomasse|floatformat:1 }} kg</span>
+      </div>
+      <div class="d-flex justify-content-between mb-0">
+        <span class="text-muted">Volume d'eau</span>
+        <span class="fw-bold text-info">{{ bassin.volume_eau }} L</span>
+      </div>
+    </div>
+
+    <div class="glass-card p-4">
+      <h5 class="fw-bold mb-3">Bacs de Culture Reliés</h5>
+      <div class="list-group list-group-flush">
+        {% for bac in bacs %}
+          <div class="list-group-item px-0 py-3 border-0 border-bottom d-flex justify-content-between align-items-center">
+            <div>
+              <div class="fw-bold">{{ bac.identifiant }}</div>
+              <small class="text-muted">{{ bac.get_variete_plante_display }}</small>
+            </div>
+            <span class="badge bg-success bg-opacity-10 text-success">{{ bac.get_stade_croissance_display }}</span>
+          </div>
+        {% empty %}
+          <p class="text-muted small mb-0">Aucun bac relié.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats Column -->
+  <div class="col-lg-8">
+    <!-- Last Reading Highlight -->
+    {% with r=releves.0 %}
+    <div class="glass-card p-4 mb-4 bg-light bg-opacity-25">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h5 class="fw-bold m-0">Dernier État Sanitaire</h5>
+        {% if r %}
+          <small class="text-muted">Relevé du {{ r.date|date:"d M Y à H:i" }}</small>
+        {% endif %}
+      </div>
+
+      {% if r %}
+      <div class="row g-3 text-center">
+        <div class="col-md-3">
+          <div class="p-3 rounded border {% if r.ph < 6.5 or r.ph > 8.5 %}border-danger bg-danger bg-opacity-10{% else %}border-info bg-info bg-opacity-10{% endif %}">
+            <small class="d-block text-muted mb-1">pH</small>
+            <h3 class="m-0 fw-bold">{{ r.ph }}</h3>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="p-3 rounded border {% if r.nitrates_mg_l > 50 %}border-danger bg-danger bg-opacity-10{% else %}border-success bg-success bg-opacity-10{% endif %}">
+            <small class="d-block text-muted mb-1">NO3</small>
+            <h3 class="m-0 fw-bold">{{ r.nitrates_mg_l }}</h3>
+            <small class="text-muted">mg/L</small>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="p-3 rounded border {% if r.nitrites_mg_l > 1 %}border-danger bg-danger bg-opacity-10{% else %}border-success bg-success bg-opacity-10{% endif %}">
+            <small class="d-block text-muted mb-1">NO2</small>
+            <h3 class="m-0 fw-bold">{{ r.nitrites_mg_l }}</h3>
+            <small class="text-muted">mg/L</small>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="p-3 rounded border border-warning bg-warning bg-opacity-10">
+            <small class="d-block text-muted mb-1">TEMP</small>
+            <h3 class="m-0 fw-bold">{{ r.temperature }}°C</h3>
+          </div>
+        </div>
+      </div>
+      {% else %}
+        <div class="text-center py-4 text-muted">Aucun relevé disponible pour ce bassin.</div>
+      {% endif %}
+    </div>
+    {% endwith %}
+
+    <!-- History Table -->
+    <div class="glass-card">
+      <div class="p-4 border-bottom d-flex justify-content-between align-items-center">
+        <h5 class="fw-bold m-0">Historique des Relevés</h5>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead>
+            <tr><th>Date</th><th>pH</th><th>NO3</th><th>NO2</th><th>Temp.</th><th>Statut</th></tr>
+          </thead>
+          <tbody>
+            {% for r in releves %}
+            <tr>
+              <td>{{ r.date|date:"d/m/Y H:i" }}</td>
+              <td>{{ r.ph }}</td>
+              <td>{{ r.nitrates_mg_l }} mg/L</td>
+              <td>{{ r.nitrites_mg_l }} mg/L</td>
+              <td>{{ r.temperature }}°C</td>
+              <td>
+                {% if r.statut == 'alerte' %}
+                  <span class="badge-alerte">Alerte</span>
+                {% else %}
+                  <span class="badge-equilibre">OK</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,88 @@
+{% extends "ferme/base.html" %}
+{% block titre %}Bacs de Culture{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2 class="page-title m-0">Bacs de Culture</h2>
+  <a href="{% url 'bac_create' %}" class="btn btn-premium btn-primary-custom">
+    <i class="bi bi-plus-lg me-2"></i> Ajouter un Bac
+  </a>
+</div>
+
+<!-- Search -->
+<div class="glass-card p-4 mb-5">
+  <form class="row g-3 align-items-end" method="get">
+    <div class="col-md-8">
+      <label class="form-label small fw-bold text-muted text-uppercase">Recherche par plante ou identifiant</label>
+      <div class="input-group">
+        <span class="input-group-text bg-white border-end-0"><i class="bi bi-search"></i></span>
+        <input name="q" type="text" class="form-control border-start-0" placeholder="Salade, Tomate, Bac-01..." value="{{ q }}">
+      </div>
+    </div>
+    <div class="col-md-4 d-flex gap-2">
+      <button class="btn btn-premium btn-primary-custom flex-grow-1" type="submit">Rechercher</button>
+      <a href="{% url 'bac_list' %}" class="btn btn-premium btn-light border">Réinitialiser</a>
+    </div>
+  </form>
+</div>
+
+<div class="row g-4">
+  {% for bac in bacs %}
+  <div class="col-md-6 col-lg-4">
+    <div class="glass-card h-100 overflow-hidden">
+      <div class="p-4">
+        <div class="d-flex justify-content-between align-items-start mb-3">
+          <div>
+            <h5 class="fw-bold mb-0">{{ bac.identifiant }}</h5>
+            <span class="badge bg-soft-success text-success border border-success border-opacity-25">{{ bac.get_variete_plante_display }}</span>
+          </div>
+          <i class="bi bi-flower1 fs-3 text-success opacity-50"></i>
+        </div>
+
+        <div class="mb-4">
+          <label class="small text-muted d-block mb-1">STADE DE CROISSANCE</label>
+          <div class="d-flex align-items-center gap-2">
+            <div class="progress flex-grow-1" style="height: 8px;">
+                {% if bac.stade_croissance == 'semis' %}
+                    <div class="progress-bar bg-success opacity-25" style="width: 25%"></div>
+                {% elif bac.stade_croissance == 'croissance' %}
+                    <div class="progress-bar bg-success opacity-50" style="width: 50%"></div>
+                {% elif bac.stade_croissance == 'mature' %}
+                    <div class="progress-bar bg-success opacity-75" style="width: 75%"></div>
+                {% else %}
+                    <div class="progress-bar bg-success" style="width: 100%"></div>
+                {% endif %}
+            </div>
+            <span class="small fw-bold text-success">{{ bac.get_stade_croissance_display }}</span>
+          </div>
+        </div>
+
+        <div class="small text-muted">
+          <div class="mb-1"><i class="bi bi-calendar-event me-2"></i> Semé le {{ bac.date_semis|date:"d/m/Y" }}</div>
+          <div><i class="bi bi-droplet-half me-2"></i> Relié au bassin : <span class="fw-bold text-dark">{{ bac.bassin_lie.nom }}</span></div>
+        </div>
+      </div>
+      
+      <div class="p-3 bg-light bg-opacity-50 border-top d-flex gap-2">
+        {% if user.is_staff %}
+        <a href="{% url 'bac_update' bac.pk %}" class="btn btn-sm btn-premium btn-light border flex-grow-1">Modifier</a>
+        <a href="{% url 'bac_delete' bac.pk %}" class="btn btn-sm btn-premium btn-outline-danger" title="Supprimer">
+          <i class="bi bi-trash"></i>
+        </a>
+        {% else %}
+        <span class="text-muted small p-2">Lecture seule</span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% empty %}
+    <div class="col-12 text-center py-5">
+      <div class="glass-card p-5">
+        <i class="bi bi-flower1 fs-1 text-muted d-block mb-3"></i>
+        <h5 class="text-muted">Aucun bac de culture trouvé</h5>
+        <a href="{% url 'bac_create' %}" class="btn btn-premium btn-primary-custom mt-3">Ajouter un bac</a>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

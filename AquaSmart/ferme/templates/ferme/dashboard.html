@@ -1,0 +1,195 @@
+{% extends "ferme/base.html" %}
+{% block titre %}Tableau de Bord{% endblock %}
+
+{% block content %}
+<!-- En-tête -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h2 class="page-title m-0">Tableau de Bord</h2>
+    <p class="text-muted small">Bienvenue, {{ user.username }} ({{ user.is_staff|yesno:"Gestionnaire,Technicien" }})</p>
+  </div>
+  <div class="d-flex gap-2">
+    {% if user.is_staff %}
+    <a href="{% url 'bassin_create' %}" class="btn btn-premium btn-light border">
+      <i class="bi bi-plus-lg me-2"></i> Bassin
+    </a>
+    {% endif %}
+    <a href="{% url 'releve_create' %}" class="btn btn-premium btn-primary-custom">
+      <i class="bi bi-plus-lg me-2"></i> Nouveau Relevé
+    </a>
+  </div>
+</div>
+
+<!-- Statistiques Rapides -->
+<div class="row g-4 mb-5">
+  <div class="col-md-4">
+    <div class="glass-card p-4 d-flex align-items-center">
+      <div class="rounded-circle p-3 me-4" style="background: rgba(52, 152, 219, 0.1); color: var(--primary-blue);">
+        <i class="bi bi-droplet-fill fs-3"></i>
+      </div>
+      <div>
+        <h6 class="text-muted mb-1 text-uppercase fw-bold" style="font-size: 0.8rem; letter-spacing: 1px;">Bassins Actifs</h6>
+        <h3 class="mb-0 fw-bold">{{ nb_bassins }}</h3>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="glass-card p-4 d-flex align-items-center">
+      <div class="rounded-circle p-3 me-4" style="background: rgba(46, 204, 113, 0.1); color: var(--primary-green);">
+        <i class="bi bi-flower1 fs-3"></i>
+      </div>
+      <div>
+        <h6 class="text-muted mb-1 text-uppercase fw-bold" style="font-size: 0.8rem; letter-spacing: 1px;">Bacs de Culture</h6>
+        <h3 class="mb-0 fw-bold">{{ nb_bacs }}</h3>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="glass-card p-4 d-flex align-items-center">
+      <div class="rounded-circle p-3 me-4 {{ statut_classe }}">
+        <i class="bi bi-exclamation-triangle-fill fs-3"></i>
+      </div>
+      <div>
+        <h6 class="text-muted mb-1 text-uppercase fw-bold" style="font-size: 0.8rem; letter-spacing: 1px;">Alertes Sanitaires</h6>
+        <h3 class="mb-0 fw-bold">{{ nb_alertes }}</h3>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Colonne Alertes -->
+  <div class="col-lg-4">
+    <div class="glass-card h-100 overflow-hidden">
+      <div class="p-4 border-bottom bg-light bg-opacity-50">
+        <h5 class="mb-0 fw-bold"><i class="bi bi-bell-fill text-danger me-2"></i> Alertes Critiques</h5>
+      </div>
+      <div class="list-group list-group-flush">
+        {% for b in bassins_alerte %}
+        <a href="{% url 'bassin_detail' b.pk %}" class="list-group-item list-group-item-action p-3 border-0 border-bottom">
+          <div class="d-flex justify-content-between align-items-center">
+            <span class="fw-semibold">{{ b.nom }}</span>
+            <span class="badge-alerte">Alerte Toxicité</span>
+          </div>
+        </a>
+        {% empty %}
+        <div class="p-4 text-center">
+          <i class="bi bi-check-circle-fill text-success fs-1 d-block mb-2"></i>
+          <p class="text-muted mb-0">Système équilibré</p>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Colonne Tâches -->
+  <div class="col-lg-4">
+    <div class="glass-card h-100">
+      <div class="p-4 border-bottom bg-light bg-opacity-50 d-flex justify-content-between align-items-center">
+        <h5 class="mb-0 fw-bold"><i class="bi bi-calendar-check-fill text-primary me-2"></i> Tâches Prioritaires</h5>
+        <a href="{% url 'tache_list' %}" class="btn btn-sm btn-link text-decoration-none">Voir tout</a>
+      </div>
+      <div class="list-group list-group-flush">
+        {% for t in taches_a_faire %}
+        <div class="list-group-item p-3 border-0 border-bottom">
+          <div class="d-flex w-100 justify-content-between align-items-start">
+            <h6 class="mb-1 fw-semibold">{{ t.titre }}</h6>
+            <small class="text-muted fw-bold">{{ t.date_prevue|date:"H:i" }}</small>
+          </div>
+          <p class="mb-1 text-muted small">
+            {% if t.bassin %}{{ t.bassin.nom }}{% else %}Général{% endif %} &bull; {{ t.get_type_tache_display }}
+          </p>
+        </div>
+        {% empty %}
+        <div class="p-4 text-center">
+          <p class="text-muted mb-0">Aucune tâche en attente</p>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Colonne Équilibre -->
+  <div class="col-lg-4">
+    <div class="glass-card h-100 p-4 text-white position-relative overflow-hidden bg-gradient-premium">
+      <div class="position-absolute end-0 top-0 opacity-10 p-2" style="font-size: 8rem;">
+        <i class="bi bi-balance"></i>
+      </div>
+      <h5 class="fw-bold mb-3 position-relative">Équilibre Global</h5>
+      <p class="small opacity-75 position-relative">Analyse du ratio Poissons / Plantes / Nitrates.</p>
+      
+      <div class="mt-4 pt-4 border-top border-white border-opacity-25 position-relative">
+        <div class="d-flex justify-content-between mb-2">
+          <span class="small opacity-75">Statut de l&apos;écosystème</span>
+          <span class="fw-bold">{{ equilibre_texte }}</span>
+        </div>
+        <div class="progress progress-glass">
+          <!-- Utilisation d'un data-attribute pour la largeur (évite les erreurs d'IDE) -->
+          <div class="progress-bar bg-white js-progress" data-width="{{ progress_width }}"></div>
+        </div>
+        <small class="d-block mt-3 opacity-75">
+          <i class="bi bi-info-circle me-1"></i> 
+          {% if system_stable %}
+            Le cycle de l&apos;azote est optimal. Absorption végétale parfaite.
+          {% else %}
+            Attention : L&apos;équilibre est rompu. Vérifiez les taux de Nitrates.
+          {% endif %}
+        </small>
+      </div>
+    </div>
+  </div>
+
+  <!-- Derniers Relevés -->
+  <div class="col-12 mt-4">
+    <div class="glass-card">
+      <div class="p-4 border-bottom bg-light bg-opacity-50">
+        <h5 class="mb-0 fw-bold"><i class="bi bi-clipboard2-pulse-fill text-info me-2"></i> Derniers Relevés Qualité</h5>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead>
+            <tr>
+              <th class="ps-4">Bassin</th>
+              <th>pH</th>
+              <th>Nitrates</th>
+              <th>Nitrites</th>
+              <th>Temp.</th>
+              <th>Date</th>
+              <th class="pe-4 text-end">Statut</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in derniers_releves %}
+            <tr>
+              <td class="ps-4 fw-semibold">{{ r.bassin.nom }}</td>
+              <td>{{ r.ph }}</td>
+              <td><span class="badge bg-light text-dark fw-normal">{{ r.nitrates_mg_l }} mg/L</span></td>
+              <td><span class="badge bg-light text-dark fw-normal">{{ r.nitrites_mg_l }} mg/L</span></td>
+              <td>{{ r.temperature }}&deg;C</td>
+              <td class="text-muted small">{{ r.date|date:"d M Y, H:i" }}</td>
+              <td class="pe-4 text-end">
+                <span class="badge-{{ r.statut }}">
+                    {% if r.statut == 'alerte' %}Alerte{% else %}Équilibré{% endif %}
+                </span>
+              </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="7" class="p-5 text-center text-muted">Aucun relevé récent</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Application dynamique de la largeur sans passer par le CSS inline (Zéro Erreur IDE)
+  document.querySelectorAll('.js-progress').forEach(function(el) {
+    var width = el.getAttribute('data-width');
+    el.style.width = width + '%';
+  });
+</script>
+{% endblock %}

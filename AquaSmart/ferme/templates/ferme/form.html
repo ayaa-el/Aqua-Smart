@@ -1,0 +1,31 @@
+{% extends "ferme/base.html" %}
+{% load django_bootstrap5 %}
+
+{% block titre %}{{ titre }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8 col-lg-6">
+    <div class="mb-4">
+      <a href="{{ request.META.HTTP_REFERER|default:'#' }}" onclick="history.back(); return false;" class="btn btn-sm btn-link text-decoration-none p-0 text-muted">
+        <i class="bi bi-arrow-left"></i> Retour
+      </a>
+    </div>
+    
+    <div class="glass-card p-5">
+      <h3 class="fw-bold mb-4">{{ titre }}</h3>
+      
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% bootstrap_form form %}
+        
+        <div class="mt-5 d-grid">
+          <button type="submit" class="btn btn-premium btn-primary-custom py-3">
+            <i class="bi bi-check2-circle me-2"></i> Enregistrer les modifications
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

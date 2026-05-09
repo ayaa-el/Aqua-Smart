@@ -1,0 +1,89 @@
+{% extends "ferme/base.html" %}
+{% block titre %}Relevés Qualité{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2 class="page-title m-0">Historique des Relevés</h2>
+  <a href="{% url 'releve_create' %}" class="btn btn-premium btn-primary-custom">
+    <i class="bi bi-plus-lg me-2"></i> Nouveau Relevé
+  </a>
+</div>
+
+<div class="glass-card">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="bg-light bg-opacity-50">
+        <tr>
+          <th class="ps-4">Bassin</th>
+          <th>pH</th>
+          <th>Nitrates (NO3)</th>
+          <th>Nitrites (NO2)</th>
+          <th>Température</th>
+          <th>Date & Heure</th>
+          <th>Statut</th>
+          <th class="pe-4 text-end">Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in releves %}
+        <tr>
+          <td class="ps-4 fw-bold text-dark">{{ r.bassin.nom }}</td>
+          <td>
+            <span class="badge {% if r.ph < 6.5 or r.ph > 8.5 %}bg-danger{% else %}bg-info{% endif %} bg-opacity-10 text-dark border">
+              {{ r.ph }}
+            </span>
+          </td>
+          <td>
+            <span class="fw-semibold">{{ r.nitrates_mg_l }}</span> <small class="text-muted">mg/L</small>
+            {% if r.nitrates_mg_l > 50 %}<i class="bi bi-arrow-up-circle-fill text-danger ms-1"></i>{% endif %}
+          </td>
+          <td>
+            <span class="fw-semibold">{{ r.nitrites_mg_l }}</span> <small class="text-muted">mg/L</small>
+            {% if r.nitrites_mg_l > 1 %}<i class="bi bi-exclamation-octagon-fill text-danger ms-1"></i>{% endif %}
+          </td>
+          <td><i class="bi bi-thermometer-half text-warning"></i> {{ r.temperature }}°C</td>
+          <td>
+            <div class="small fw-semibold text-dark">{{ r.date|date:"d M Y" }}</div>
+            <div class="small text-muted">{{ r.date|date:"H:i" }}</div>
+          </td>
+          <td>
+            {% if r.statut == 'alerte' %}
+              <span class="badge-alerte">ALERTE</span>
+            {% else %}
+              <span class="badge-equilibre">ÉQUILIBRÉ</span>
+            {% endif %}
+          </td>
+          <td class="pe-4 text-end">
+            {% if r.notes %}
+              <button type="button" class="btn btn-sm btn-light border rounded-circle" 
+                      data-bs-toggle="tooltip" data-bs-placement="top" title="{{ r.notes }}">
+                <i class="bi bi-chat-left-text"></i>
+              </button>
+            {% else %}
+              <span class="text-muted small">-</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="8" class="p-5 text-center text-muted">
+            <i class="bi bi-clipboard-x fs-1 d-block mb-3 opacity-25"></i>
+            Aucun relevé enregistré dans le système.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+  var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+    return new bootstrap.Tooltip(tooltipTriggerEl)
+  })
+</script>
+{% endblock %}

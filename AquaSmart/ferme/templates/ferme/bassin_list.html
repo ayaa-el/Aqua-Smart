@@ -1,0 +1,98 @@
+{% extends "ferme/base.html" %}
+{% block titre %}Bassins{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2 class="page-title m-0">Gestion des Bassins</h2>
+  {% if user.is_staff %}
+  <a href="{% url 'bassin_create' %}" class="btn btn-premium btn-primary-custom">
+    <i class="bi bi-plus-lg me-2"></i> Ajouter un Bassin
+  </a>
+  {% endif %}
+</div>
+
+<!-- Filters -->
+<div class="glass-card p-4 mb-5">
+  <form class="row g-3 align-items-end" method="get">
+    <div class="col-md-5">
+      <label class="form-label small fw-bold text-muted text-uppercase">Recherche</label>
+      <div class="input-group">
+        <span class="input-group-text bg-white border-end-0"><i class="bi bi-search"></i></span>
+        <input name="q" type="text" class="form-control border-start-0" placeholder="Nom du bassin, espèce..." value="{{ q }}">
+      </div>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label small fw-bold text-muted text-uppercase">Statut Sanitaire</label>
+      <select name="alerte" class="form-select">
+        <option value="">Tous les statuts</option>
+        <option value="1" {% if request.GET.alerte == "1" %}selected{% endif %}>En Alerte uniquement</option>
+      </select>
+    </div>
+    <div class="col-md-4 d-flex gap-2">
+      <button class="btn btn-premium btn-primary-custom flex-grow-1" type="submit">Filtrer</button>
+      <a href="{% url 'bassin_list' %}" class="btn btn-premium btn-light border">Réinitialiser</a>
+    </div>
+  </form>
+</div>
+
+<div class="row g-4">
+  {% for b in bassins %}
+  <div class="col-md-6 col-lg-4">
+    <div class="glass-card h-100 overflow-hidden">
+      <div class="p-4">
+        <div class="d-flex justify-content-between align-items-start mb-3">
+          <div>
+            <h5 class="fw-bold mb-0">{{ b.nom }}</h5>
+            <small class="text-muted">{{ b.get_espece_poisson_display }}</small>
+          </div>
+          {% if b.en_alerte %}
+            <span class="badge-alerte">Alerte</span>
+          {% else %}
+            <span class="badge-equilibre">Sain</span>
+          {% endif %}
+        </div>
+
+        <div class="row g-2 mb-4">
+          <div class="col-6">
+            <div class="p-2 rounded bg-light">
+              <small class="d-block text-muted" style="font-size: 0.7rem;">POISSONS</small>
+              <span class="fw-bold">{{ b.nombre }}</span>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="p-2 rounded bg-light">
+              <small class="d-block text-muted" style="font-size: 0.7rem;">VOLUME</small>
+              <span class="fw-bold">{{ b.volume_eau }}L</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="d-flex align-items-center text-muted small mb-3">
+          <i class="bi bi-flower1 me-2"></i> {{ b.bacs.count }} bacs de culture reliés
+        </div>
+      </div>
+      
+      <div class="p-3 bg-light bg-opacity-50 border-top d-flex gap-2">
+        <a href="{% url 'bassin_detail' b.pk %}" class="btn btn-sm btn-premium btn-primary-custom flex-grow-1">Détails</a>
+        {% if user.is_staff %}
+        <a href="{% url 'bassin_update' b.pk %}" class="btn btn-sm btn-premium btn-light border" title="Modifier">
+          <i class="bi bi-pencil"></i>
+        </a>
+        <a href="{% url 'bassin_delete' b.pk %}" class="btn btn-sm btn-premium btn-outline-danger" title="Supprimer">
+          <i class="bi bi-trash"></i>
+        </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% empty %}
+    <div class="col-12 text-center py-5">
+      <div class="glass-card p-5">
+        <i class="bi bi-droplet fs-1 text-muted d-block mb-3"></i>
+        <h5 class="text-muted">Aucun bassin trouvé</h5>
+        <a href="{% url 'bassin_create' %}" class="btn btn-premium btn-primary-custom mt-3">Créer le premier bassin</a>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}
